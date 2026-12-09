@@ -1,22 +1,22 @@
 # Webフレームワーク
-Flask==3.0.0
+Flask==3.1.3
 
 
 # HTTP リクエスト
-requests==2.31.0
+requests==2.34.2
 
 # HTML解析
 beautifulsoup4==4.12.2
 
 # 環境変数管理
-python-dotenv==1.0.0
+python-dotenv==1.2.4
 
 # 画像処理（必要に応じて）
-Pillow==10.2.0
+Pillow==13.0.0
 
 # ログ設定
 colorlog==6.7.0
 
-gunicorn==20.1.0
-Werkzeug==3.0.1
+gunicorn==23.0.0
+Werkzeug==3.1.9
 google-cloud-datastore==2.19.0
