@@ -1605,3 +1605,40 @@ def test_ng_word_in_quiz_prompt_is_rejected(monkeypatch):
     assert status == 200
     assert captured["json"]["messages"][0]["text"] == "PROMPT NG WORD"
     assert handler.quiz_store.get_word("user:u1", 1) == ""
+
+
+def test_ng_word_in_quiz_answer_is_rejected(monkeypatch):
+    store = InMemoryStore()
+    generator = DummyGenerator()
+    logger = DummyLogger()
+    captured = {}
+
+    def fake_post(url, json=None, headers=None, timeout=None):
+        captured["json"] = json
+        return DummyResponse()
+
+    monkeypatch.setattr("line.reply.requests.post", fake_post)
+
+    handler = _build_handler(
+        store, generator, logger, lambda: None, ng_words=frozenset({"ばか"})
+    )
+    payload = {
+        "events": [
+            {
+                "type": "message",
+                "replyToken": "rt",
+                "message": {
+                    "type": "text",
+                    "text": "1.音楽性\n【解答】ばか",
+                },
+                "source": {"type": "user", "userId": "u1"},
+            }
+        ]
+    }
+    body = json.dumps(payload).encode("utf-8")
+    signature = _sign(body, "secret")
+
+    text, status = handler.handle_callback(body, signature)
+    assert status == 200
+    assert captured["json"]["messages"][0]["text"] == "ANSWER NG WORD"
+    assert handler.quiz_store.get_word("user:u1", 1) == ""
